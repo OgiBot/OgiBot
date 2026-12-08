@@ -60,6 +60,7 @@
         <a href="#indir" class="transition hover:text-white">İndir</a>
         <a href="#paketler" class="transition hover:text-white">Paketler</a>
         <a href="#sss" class="transition hover:text-white">SSS</a>
+        <a href="#iletisim" class="transition hover:text-white">İletişim</a>
       </nav>
       <a href="#paketler" class="rounded-full bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110">
         Lisans Al
@@ -304,6 +305,83 @@
       </div>
     </section>
 
+    <!-- İletişim, Canlı Destek & İş Birliği -->
+    <section id="iletisim" class="py-12">
+      <div class="mb-8 text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">7/24 İletişim &amp; İş Birliği</span>
+        <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">Bize Ulaşın</h2>
+        <p class="mt-2 text-sm text-slate-400">Teknik destek, reklam, sponsorluk ve iş teklifleriniz için her zaman yanınızdayız</p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- Sol: Kanallar -->
+        <div class="space-y-4 lg:col-span-5">
+          <div class="bento-card rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-300">KURUMSAL E-POSTA</span>
+              <button id="btn-copy-email" type="button" class="rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1 text-[11px] font-bold text-sky-300 transition hover:bg-sky-500/20">Kopyala</button>
+            </div>
+            <a href="mailto:info@ogibot.com" class="mt-3 block text-lg font-extrabold text-white transition hover:text-sky-400">info@ogibot.com</a>
+            <p class="mt-1 text-xs text-slate-400">Tüm genel sorularınız ve kurumsal talepleriniz için resmi iletişim adresimiz.</p>
+          </div>
+
+          <div class="bento-card rounded-2xl border-emerald-400/25 p-5">
+            <span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">UYGULAMA İÇİ CANLI DESTEK</span>
+            <h3 class="mt-3 text-base font-extrabold text-white">Doğrudan Terminal İçinden Destek</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Kurulum, Midas bağlantısı ve strateji ayarları için <b>OgiMidasHisseBot</b> masaüstü uygulaması içerisindeki destek ve yönetici panelinden anlık yardım alabilirsiniz.
+            </p>
+          </div>
+
+          <div class="bento-card rounded-2xl border-amber-400/30 p-5">
+            <span class="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">REKLAM &amp; İŞ TEKLİFLERİ</span>
+            <h3 class="mt-3 text-base font-extrabold text-amber-300">Reklam, Sponsorluk &amp; İş Ortaklığı</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Reklam, sponsorluk, iş birliği ve özel yazılım teklifleriniz için doğrudan <a href="mailto:info@ogibot.com" class="font-bold text-sky-300 underline">info@ogibot.com</a> adresinden bana ulaşabilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sağ: Hızlı Mesaj & Teklif Formu -->
+        <div class="bento-card rounded-2xl p-6 lg:col-span-7">
+          <h3 class="text-lg font-extrabold text-white">Hızlı İletişim &amp; Teklif Formu</h3>
+          <p class="mt-1 text-xs text-slate-400">Konuyu seçip mesajınızı yazın; e-posta taslağınız otomatik hazırlanır.</p>
+
+          <form id="contact-form" class="mt-5 space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="c-name" class="mb-1 block text-xs font-semibold text-slate-300">Adınız Soyadınız</label>
+                <input id="c-name" type="text" placeholder="Adınız Soyadınız" class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-topic" class="mb-1 block text-xs font-semibold text-slate-300">Konu</label>
+                <select id="c-topic" class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                  <option value="Reklam & Sponsorluk Teklifi">Reklam &amp; Sponsorluk Teklifi</option>
+                  <option value="İş Birliği / Kurumsal Teklif">İş Birliği / Kurumsal Teklif</option>
+                  <option value="Uygulama İçi Canlı Destek">Uygulama İçi Canlı Destek</option>
+                  <option value="Genel Bilgi">Genel Bilgi</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="c-email" class="mb-1 block text-xs font-semibold text-slate-300">E-posta Adresiniz</label>
+              <input id="c-email" type="email" placeholder="ornek@mail.com" class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="c-msg" class="mb-1 block text-xs font-semibold text-slate-300">Mesajınız</label>
+              <textarea id="c-msg" rows="4" placeholder="Reklam, iş teklifi veya destek talebinizi kısaca yazın..." class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="submit" class="rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110">
+                info@ogibot.com Adresine Gönder
+              </button>
+              <span id="contact-status" class="text-xs text-slate-400"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <footer class="mt-8 border-t border-slate-800/70 py-6 text-center text-xs text-slate-500">
       OgiMidasHisseBot • Otonom BIST &amp; Yatırım Fonu Terminali &copy; 2026
     </footer>
@@ -438,6 +516,51 @@
           window._toastT = setTimeout(() => toast.classList.add('hidden'), 3500);
         }
       }
+    });
+
+
+    function showToastMsg(msg) {
+      const toast = document.getElementById('site-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.getElementById('btn-copy-email').addEventListener('click', () => {
+      const mail = 'info@ogibot.com';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(mail).then(() => showToastMsg('info@ogibot.com panoya kopyalandı!')).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = mail;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToastMsg('info@ogibot.com panoya kopyalandı!');
+      }
+    });
+
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const topic = document.getElementById('c-topic').value;
+      const email = document.getElementById('c-email').value.trim();
+      const msg = document.getElementById('c-msg').value.trim();
+      const st = document.getElementById('contact-status');
+      if (!name || !email || !msg) {
+        st.textContent = 'Lütfen adınız, e-posta adresiniz ve mesajınızı eksiksiz girin.';
+        st.className = 'text-xs font-semibold text-amber-300';
+        return;
+      }
+      const subject = encodeURIComponent(`[OgiBot] ${topic} - ${name}`);
+      const body = encodeURIComponent(`Gönderen: ${name} (${email})\nKonu: ${topic}\n\n${msg}`);
+      st.textContent = 'E-posta uygulamanızda taslak açılıyor (info@ogibot.com)...';
+      st.className = 'text-xs font-semibold text-emerald-400';
+      showToastMsg('Mesaj taslağı info@ogibot.com için hazırlandı!');
+      window.location.href = `mailto:info@ogibot.com?subject=${subject}&body=${body}`;
     });
 
   </script>
