@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OgiBot — Kurumsal Otonom Hisse &amp; Coin İşlem Terminali</title>
+    <link rel="icon" type="image/png" href="/app_icon.png?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #050810;
+            --bg-surface: #0b101d;
+            --bg-elevated: #111827;
+            --bg-glass: rgba(13, 19, 34, 0.72);
+            --border-hairline: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --gold: #eab308;
+            --gold-bright: #facc15;
+            --gold-soft: rgba(234, 179, 8, 0.12);
+            --cyan: #38bdf8;
+            --cyan-bright: #7dd3fc;
+            --cyan-soft: rgba(56, 189, 248, 0.12);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.12);
+            --rose: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Architectural Grid Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-size: 56px 56px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 65% at 50% 15%, #000 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 15%, #000 40%, transparent 100%);
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(650px circle at 18% 8%, rgba(56, 189, 248, 0.11), transparent 60%),
+                radial-gradient(650px circle at 82% 12%, rgba(234, 179, 8, 0.10), transparent 60%),
+                radial-gradient(800px circle at 50% 88%, rgba(16, 185, 129, 0.06), transparent 65%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Top Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 8, 16, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .nav-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(234,179,8,0.2));
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .nav-menu a {
+            transition: color 0.18s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--text-main);
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.83rem;
+        }
+
+        .btn-lg {
+            padding: 14px 24px;
+            font-size: 0.96rem;
+        }
+
+        .btn-cyan {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #03101c;
+            box-shadow: 0 8px 24px -4px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-cyan:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px -4px rgba(56, 189, 248, 0.45);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+            color: #140c02;
+            box-shadow: 0 8px 24px -4px rgba(234, 179, 8, 0.32);
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px -4px rgba(234, 179, 8, 0.45);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.26);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 76px 0 68px;
+        }
+
+        .hero-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-strong);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.18); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.25rem, 4.4vw, 3.55rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.035em;
+            margin-bottom: 20px;
+        }
+
+        .text-cyan { color: var(--cyan); }
+        .text-gold { color: var(--gold-bright); }
+
+        .hero-desc {
+            font-size: 1.08rem;
+            color: var(--text-muted);
+            max-width: 590px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 34px;
+        }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-hairline);
+        }
+
+        .kpi-item strong {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .kpi-item span {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Terminal Mockup & Download Hub Card */
+        .terminal-card {
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(9, 13, 24, 0.96) 100%);
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 28px 70px -12px rgba(0, 0, 0, 0.75),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .win-dots {
+            display: flex;
+            gap: 7px;
+        }
+
+        .win-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .terminal-body {
+            padding: 22px;
+        }
+
+        .live-ticker {
+            background: rgba(5, 8, 16, 0.85);
+            border: 1px solid var(--border-hairline);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            font-size: 0.8rem;
+        }
+
+        .ticker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+        }
+
+        .ticker-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .badge-pill {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+        .pill-cyan { background: var(--cyan-soft); color: var(--cyan); }
+        .pill-gold { background: var(--gold-soft); color: var(--gold-bright); }
+
+        .release-box {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-hairline);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .release-box:hover {
+            border-color: var(--border-strong);
+        }
+
+        .release-box:last-child {
+            margin-bottom: 0;
+        }
+
+        .release-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .release-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .release-meta {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        /* Section Common */
+        section {
+            padding: 88px 0;
+        }
+
+        .section-head {
+            max-width: 720px;
+            margin: 0 auto 54px;
+            text-align: center;
+        }
+
+        .section-kicker {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .section-head h2 {
+            font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 14px;
+            line-height: 1.18;
+        }
+
+        .section-head p {
+            color: var(--text-muted);
+            font-size: 1.02rem;
+        }
+
+        /* Agent Matrix */
+        .agent-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.4);
+            color: var(--text-main);
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 24px;
+        }
+
+        .glass-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-hairline);
+            border-radius: 18px;
+            padding: 28px;
+            backdrop-filter: blur(12px);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-strong);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .agent-code {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .glass-card h3 {
+            font-size: 1.18rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .glass-card p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+        }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+
+        .check-icon {
+            color: var(--emerald);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* System Pipeline */
+        .pipeline-wrap {
+            background: linear-gradient(180deg, rgba(13, 19, 34, 0.85) 0%, rgba(7, 11, 20, 0.95) 100%);
+            border: 1px solid var(--border-strong);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .pipeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .pipe-step {
+            background: rgba(5, 8, 16, 0.72);
+            border: 1px solid var(--border-hairline);
+            border-radius: 16px;
+            padding: 22px;
+            position: relative;
+        }
+
+        .pipe-num {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gold-bright);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .pipe-step h4 {
+            font-size: 1.02rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .pipe-step p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        /* Packages */
+        .pkg-card {
+            position: relative;
+        }
+
+        .pkg-highlight {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: linear-gradient(180deg, rgba(16, 28, 50, 0.88) 0%, rgba(11, 16, 29, 0.95) 100%);
+            box-shadow: 0 24px 60px -15px rgba(2, 132, 199, 0.2);
+        }
+
+        .pkg-top-badge {
+            position: absolute;
+            top: -12px;
+            right: 24px;
+            background: linear-gradient(135deg, #38bdf8, #10b981);
+            color: #03101c;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+        }
+
+        .pkg-title {
+            font-size: 1.32rem;
+            font-weight: 800;
+            margin: 12px 0 6px;
+        }
+
+        .pkg-version {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        /* Support & Contact */
+        .support-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        .support-box {
+            background: rgba(5, 8, 16, 0.65);
+            border: 1px solid var(--border-hairline);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .support-box h4 {
+            font-size: 0.96rem;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .support-box p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .form-field {
+            margin-bottom: 14px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: rgba(5, 8, 16, 0.88);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.18s ease;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-hairline);
+            padding: 40px 24px;
+            background: rgba(5, 8, 16, 0.95);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .footer-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        @media (max-width: 980px) {
+            .hero-layout, .support-layout {
+                grid-template-columns: 1fr;
+            }
+            .pipeline-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .nav-menu {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .pipeline-grid, .kpi-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        .site-logo {
+            display: block;
+            object-fit: contain;
+            background: transparent;
+            filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.22));
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .site-logo:hover {
+            transform: scale(1.04);
+            filter: drop-shadow(0 8px 22px rgba(234, 179, 8, 0.3));
+        }
+        .nav-logo-only {
+            width: 46px;
+            height: 46px;
+        }
+        .hero-logo-badge {
+            width: 72px;
+            height: 72px;
+            margin-bottom: 18px;
+        }
+        .term-logo {
+            width: 24px;
+            height: 24px;
+        }
+        .pkg-logo {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 12px;
+        }
+        .footer-logo {
+            width: 36px;
+            height: 36px;
+        }
+</style>
+</head>
+<body oncontextmenu="return false;">
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <header>
+        <div class="nav-inner">
+            <a href="#top" class="brand" aria-label="OgiBot">
+                <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo nav-logo-only">
+            </a>
+
+            <nav class="nav-menu">
+                <a href="#ajanlar">Otonom Ajanlar</a>
+                <a href="#mimari">Sistem Mimarisi</a>
+                <a href="#paketler">Program Paketleri</a>
+                <a href="#destek">Canlı Destek &amp; İletişim</a>
+            </nav>
+
+            <div class="nav-cta">
+                <a id="nav-his-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe" download="OgiMidasHisseBot_Setup.exe" class="btn btn-sm btn-cyan">
+                    Hisse Bot v34.1
+                </a>
+                <a id="nav-coin-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe/download/OgiBinanceTRBot_Setup.exe/OgiBinanceTRBot_Setup.exe" class="btn btn-sm btn-gold" target="_blank" rel="noopener noreferrer" download="OgiBinanceTRBot_Setup.exe">
+                    Coin Bot İndir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container hero-layout">
+                <div>
+                    <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo hero-logo-badge">
+                    <div class="eyebrow">
+                        <span class="pulse-dot"></span>
+                        <span>Çoklu Ajan Piyasa Tarama &amp; Otomatik Emir Altyapısı</span>
+                    </div>
+                    <h1>
+                        <span class="text-cyan">Hisse</span> ve <span class="text-gold">Coin</span> Piyasaları İçin Kurumsal Otonom İşlem Sistemi
+                    </h1>
+                    <p class="hero-desc">
+                        OgiBot; hisse senetleri, gümüş/emtia ve coin piyasalarında anlık veri taraması yapan otonom ajanları, dinamik bakiye ölçeklendirmesi, sabit risk eşikleri ve uygulama içi canlı destek merkeziyle tek masaüstü terminalde birleştirir.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="#paketler" class="btn btn-lg btn-cyan">Program Paketlerini İncele</a>
+                        <a href="#ajanlar" class="btn btn-lg btn-ghost">Ajan Mimarisi</a>
+                        <a href="#destek" class="btn btn-lg btn-ghost">Canlı Destek &amp; İletişim</a>
+                    </div>
+                    <div class="kpi-strip">
+                        <div class="kpi-item">
+                            <strong class="mono">%5.0 / %3.5</strong>
+                            <span>Zarar-Kes &amp; Kâr-Al Eşikleri</span>
+                        </div>
+                        <div class="kpi-item">
+                            <strong class="mono">Dinamik Bütçe</strong>
+                            <span>Bakiyeye Göre Otomatik Pozisyon</span>
+                        </div>
+                        <div class="kpi-item">
+                            <strong class="mono">Canlı Destek</strong>
+                            <span>Uygulama İçi + info@ogibot.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIVE TERMINAL & DOWNLOAD HUB -->
+                <div class="terminal-card">
+                    <div class="terminal-bar">
+                        <div class="win-dots">
+                            <span style="background:#ef4444;"></span>
+                            <span style="background:#f59e0b;"></span>
+                            <span style="background:#10b981;"></span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo term-logo">
+                            <span class="mono" style="font-size:0.76rem; color:var(--text-dim);">RELEASE TERMINAL • v34.1</span>
+                        </div>
+                        <span class="badge-pill pill-emerald mono">AKTİF</span>
+                    </div>
+
+                    <div class="terminal-body">
+                        <div class="live-ticker mono" id="liveSimFeed">
+                            <div class="ticker-row">
+                                <span style="color:var(--cyan);">[AJAN-HİSSE]</span>
+                                <span>Tarama &amp; Gram Gümüş Sinyal Kontrolü</span>
+                                <span class="badge-pill pill-cyan">HAZIR</span>
+                            </div>
+                            <div class="ticker-row">
+                                <span style="color:var(--gold-bright);">[AJAN-COIN]</span>
+                                <span>Binance TR Parite &amp; Bakiye Senkronu</span>
+                                <span class="badge-pill pill-gold">AKTİF</span>
+                            </div>
+                            <div class="ticker-row">
+                                <span style="color:var(--emerald);">[RİSK-MOTORU]</span>
+                                <span>SL %5.0 • TP %3.5 • Sesli Bildirim</span>
+                                <span class="badge-pill pill-emerald">KORUMALI</span>
+                            </div>
+                        </div>
+
+                        <div class="release-box">
+                            <div class="release-head">
+                                <span class="release-name">OgiMidasHisseBot v34.1</span>
+                                <span class="badge-pill pill-cyan">Hisse &amp; Piyasa</span>
+                            </div>
+                            <div class="release-meta mono">Release: v34.1 • Kurulum Paketi (.exe)</div>
+                            <a id="hero-his-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe" download="OgiMidasHisseBot_Setup.exe" class="btn btn-cyan" style="width:100%;">
+                                OgiMidasHisseBot v34.1 İndir
+                            </a>
+                        </div>
+
+                        <div class="release-box">
+                            <div class="release-head">
+                                <span class="release-name">OgiBinanceTRBot</span>
+                                <span class="badge-pill pill-gold">Coin &amp; Binance TR</span>
+                            </div>
+                            <div class="release-meta mono">Dosya: OgiBinanceTRBot_Setup.exe • 53 MB</div>
+                            <a id="hero-coin-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe/download/OgiBinanceTRBot_Setup.exe/OgiBinanceTRBot_Setup.exe" class="btn btn-gold" style="width:100%;" target="_blank" rel="noopener noreferrer" download="OgiBinanceTRBot_Setup.exe">
+                                OgiBinanceTRBot İndir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUTONOMOUS AGENTS -->
+        <section id="ajanlar">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Otonom Ajan Mimarisi</span>
+                    <h2>Hisse ve Coin İçin Görev Odaklı Çalışan Ajanlar</h2>
+                    <p>Tek bir algoritmaya bağlı kalmak yerine; piyasa tarama, likidite doğrulama ve risk kontrol görevleri bağımsız ajanlara bölünmüştür.</p>
+                </div>
+
+                <div class="agent-tabs">
+                    <button class="tab-btn active" data-filter="all">Tüm Ajanlar (6)</button>
+                    <button class="tab-btn" data-filter="hisse">Hisse &amp; Emtia Ajanları</button>
+                    <button class="tab-btn" data-filter="coin">Coin Piyasası Ajanları</button>
+                    <button class="tab-btn" data-filter="risk">Risk &amp; Kontrol Ajanları</button>
+                </div>
+
+                <div class="grid-3" id="agentGrid">
+                    <div class="glass-card agent-item" data-cat="hisse">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--cyan-soft); color:var(--cyan); border:1px solid rgba(56,189,248,0.3);">H-01</div>
+                                <span class="badge-pill pill-cyan">Hisse Tarama</span>
+                            </div>
+                            <h3>Hisse &amp; Momentum Tarama Ajanı</h3>
+                            <p>Hisse ve piyasa enstrümanlarında anlık fiyat hareketlerini, hacim artışlarını ve kırılım eşiklerini kesintisiz analiz eder.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Yüksek frekanslı canlı fiyat ve trend takibi</span></li>
+                            <li><span class="check-icon">✓</span><span>Kriterlere uyan hisseleri otomatik puanlama</span></li>
+                            <li><span class="check-icon">✓</span><span>Demo ve canlı terminal modlarıyla tam uyum</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card agent-item" data-cat="hisse">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--cyan-soft); color:var(--cyan); border:1px solid rgba(56,189,248,0.3);">H-02</div>
+                                <span class="badge-pill pill-cyan">Emtia &amp; Gümüş</span>
+                            </div>
+                            <h3>Gram Gümüş &amp; Seçici Varlık Ajanı</h3>
+                            <p>Portföy tercihlerine göre Gram Gümüş ve belirlenen piyasa varlıkları üzerinde özel yönelimli tarama ve pozisyon yönetimi yürütür.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Gram Gümüş odaklı hassas fiyat izleme</span></li>
+                            <li><span class="check-icon">✓</span><span>Portföy ayarlarından özelleştirilebilir hedef oranı</span></li>
+                            <li><span class="check-icon">✓</span><span>Hızlı emir iletimi ve anlık kâr/zarar takibi</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card agent-item" data-cat="coin">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--gold-soft); color:var(--gold-bright); border:1px solid rgba(234,179,8,0.3);">C-01</div>
+                                <span class="badge-pill pill-gold">Coin Tarama</span>
+                            </div>
+                            <h3>Tam Coin Evreni Tarama Ajanı</h3>
+                            <p>Binance TR üzerindeki aktif coin paritelerini eş zamanlı tarayarak volatilite ve yükseliş ivmesi yakalayan fırsatları tespit eder.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Geniş coin listesinde kesintisiz otomatik tarama</span></li>
+                            <li><span class="check-icon">✓</span><span>Otopilot modunda tam otomatik giriş-çıkış</span></li>
+                            <li><span class="check-icon">✓</span><span>Düşük gecikmeli piyasa veri senkronizasyonu</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card agent-item" data-cat="coin">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--gold-soft); color:var(--gold-bright); border:1px solid rgba(234,179,8,0.3);">C-02</div>
+                                <span class="badge-pill pill-gold">Bakiye Senkron</span>
+                            </div>
+                            <h3>Cüzdan &amp; Bakiye Senkronizasyon Ajanı</h3>
+                            <p>Kullanılabilir hesap bakiyesini ve açık coin pozisyonlarını gerçek zamanlı senkronize ederek hatalı emir boyutlarının önüne geçer.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Canlı cüzdan bakiyesiyle birebir eşleşme</span></li>
+                            <li><span class="check-icon">✓</span><span>Mevcut bakiyeye göre dinamik lot/tutar hesabı</span></li>
+                            <li><span class="check-icon">✓</span><span>Açık emir ve gerçekleşen işlem doğrulaması</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card agent-item" data-cat="risk">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid rgba(16,185,129,0.3);">R-01</div>
+                                <span class="badge-pill pill-emerald">Risk Kalkanı</span>
+                            </div>
+                            <h3>Zarar-Kes &amp; Kâr-Al Koruma Ajanı</h3>
+                            <p>Açılan her pozisyonu varsayılan %5 zarar-kes ve %3,5 kâr-al sınırlarıyla denetler; duygusal kararları ortadan kaldırır.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Varsayılan %5.0 Stop-Loss koruması</span></li>
+                            <li><span class="check-icon">✓</span><span>Varsayılan %3.5 Take-Profit hedef realizasyonu</span></li>
+                            <li><span class="check-icon">✓</span><span>Portföy ayarlarından esnek oran güncelleme</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card agent-item" data-cat="risk">
+                        <div>
+                            <div class="agent-header">
+                                <div class="agent-code mono" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid rgba(16,185,129,0.3);">S-01</div>
+                                <span class="badge-pill pill-emerald">Bildirim &amp; Destek</span>
+                            </div>
+                            <h3>Sesli Uyarı &amp; Canlı Destek Ajanı</h3>
+                            <p>Alım ve satım gerçekleştiğinde ayırt edici sesli bildirimler üretir; ihtiyaç anında uygulama içi canlı destek kanalını hazır tutar.</p>
+                        </div>
+                        <ul class="check-list">
+                            <li><span class="check-icon">✓</span><span>Alım ve satım işlemleri için farklı ses tonları</span></li>
+                            <li><span class="check-icon">✓</span><span>Program içi doğrudan canlı destek penceresi</span></li>
+                            <li><span class="check-icon">✓</span><span>Çevrimdışı mesaj ve görsel/dekont paylaşımı</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SYSTEM ARCHITECTURE -->
+        <section id="mimari">
+            <div class="container">
+                <div class="pipeline-wrap">
+                    <div class="section-head" style="margin-bottom:40px;">
+                        <span class="section-kicker">Çalışma Altyapısı</span>
+                        <h2>OgiBot Sistemi Nasıl Çalışır?</h2>
+                        <p>Masaüstü kurulumundan canlı emir yürütmeye kadar tüm süreç şeffaf, kontrollü ve kullanıcı parametrelerine bağlı çalışır.</p>
+                    </div>
+
+                    <div class="pipeline-grid">
+                        <div class="pipe-step">
+                            <span class="pipe-num mono">01 // PİYASA VERİSİ</span>
+                            <h4>Canlı Veri ve Bakiye Okuma</h4>
+                            <p>Hisse ve coin piyasalarındaki fiyat akışı ile hesap bakiyeniz düzenli aralıklarla okunur ve ajanlara iletilir.</p>
+                        </div>
+                        <div class="pipe-step">
+                            <span class="pipe-num mono">02 // AJAN ANALİZİ</span>
+                            <h4>Çoklu Ajan Sinyal Onayı</h4>
+                            <p>Tarama ajanları fiyat hareketi ve hacim koşullarını değerlendirir; yalnızca kriterleri geçen fırsatlar onaylanır.</p>
+                        </div>
+                        <div class="pipe-step">
+                            <span class="pipe-num mono">03 // RİSK YÖNETİMİ</span>
+                            <h4>Dinamik Bütçe &amp; Eşikler</h4>
+                            <p>Pozisyon tutarı mevcut bakiyeye göre otomatik ölçeklenir; %5 zarar-kes ve %3,5 kâr-al hedefleri tanımlanır.</p>
+                        </div>
+                        <div class="pipe-step">
+                            <span class="pipe-num mono">04 // İCRA &amp; RAPOR</span>
+                            <h4>Terminal İcrası &amp; Canlı Destek</h4>
+                            <p>İşlemler terminal ekranında yürütülür, sesli bildirim verilir ve her aşamada program içi canlı destekten yardım alınabilir.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PACKAGES -->
+        <section id="paketler">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Kurulum &amp; Paketler</span>
+                    <h2>İhtiyacınıza Uygun Program Paketleri</h2>
+                    <p>Hisse, Coin veya her iki piyasada otonom işlem yapmak için doğrudan GitHub Releases üzerinden güncel kurulum dosyalarını edinin.</p>
+                </div>
+
+                <div class="grid-3">
+                    <!-- Package 1 -->
+                    <div class="glass-card pkg-card">
+                        <div>
+                            <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo pkg-logo">
+                            <span class="badge-pill pill-cyan">HİSSE &amp; EMTİA</span>
+                            <h3 class="pkg-title">OgiMidasHisseBot</h3>
+                            <div class="pkg-version mono">Sürüm: v34.1 • Windows Masaüstü Kurulumu</div>
+                            <p>Hisse senetleri ve Gram Gümüş odaklı otonom tarama, demo/terminal modları ve dinamik bakiye yönetimi.</p>
+                            <ul class="check-list" style="margin-bottom:24px;">
+                                <li><span class="check-icon">✓</span><span>Çoklu hisse &amp; Gram Gümüş tarama ajanları</span></li>
+                                <li><span class="check-icon">✓</span><span>%5 zarar-kes / %3,5 kâr-al risk yönetimi</span></li>
+                                <li><span class="check-icon">✓</span><span>Ödemesiz Demo modu ve Canlı Terminal modu</span></li>
+                                <li><span class="check-icon">✓</span><span>Uygulama içi canlı destek bağlantısı</span></li>
+                            </ul>
+                        </div>
+                        <a id="pkg-his-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe" download="OgiMidasHisseBot_Setup.exe" class="btn btn-cyan" style="width:100%;">
+                            OgiMidasHisseBot v34.1 İndir
+                        </a>
+                    </div>
+
+                    <!-- Package 2 -->
+                    <div class="glass-card pkg-card">
+                        <div>
+                            <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo pkg-logo">
+                            <span class="badge-pill pill-gold">COIN &amp; BİNANCE TR</span>
+                            <h3 class="pkg-title">OgiBinanceTRBot</h3>
+                            <div class="pkg-version mono">Dosya: OgiBinanceTRBot_Setup.exe • 53 MB</div>
+                            <p>Binance TR coin piyasaları için tam coin tarama, otomatik bakiye senkronizasyonu ve otopilot işlem sistemi.</p>
+                            <ul class="check-list" style="margin-bottom:24px;">
+                                <li><span class="check-icon">✓</span><span>Tam coin listesi üzerinde otonom piyasa tarama</span></li>
+                                <li><span class="check-icon">✓</span><span>Canlı cüzdan bakiyesi ile tam senkronizasyon</span></li>
+                                <li><span class="check-icon">✓</span><span>Ayırt edici alım / satım sesli uyarı sistemi</span></li>
+                                <li><span class="check-icon">✓</span><span>Uygulama içi canlı destek bağlantısı</span></li>
+                            </ul>
+                        </div>
+                        <a id="pkg-coin-btn" href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe/download/OgiBinanceTRBot_Setup.exe/OgiBinanceTRBot_Setup.exe" class="btn btn-gold" style="width:100%;" target="_blank" rel="noopener noreferrer" download="OgiBinanceTRBot_Setup.exe">
+                            OgiBinanceTRBot İndir
+                        </a>
+                    </div>
+
+                    <!-- Package 3 -->
+                    <div class="glass-card pkg-card pkg-highlight">
+                        <div class="pkg-top-badge">TAM EKOSİSTEM</div>
+                        <div>
+                            <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo pkg-logo">
+                            <span class="badge-pill pill-emerald">HİSSE + COIN BİRLİKTE</span>
+                            <h3 class="pkg-title">OgiBot Çift Piyasa Seti</h3>
+                            <div class="pkg-version mono">OgiMidasHisseBot v34.1 + OgiBinanceTRBot</div>
+                            <p>Hem hisse/emtia hem de coin piyasalarında otonom ajanları aynı anda çalıştırmak isteyen profesyonel kullanıcılar için.</p>
+                            <ul class="check-list" style="margin-bottom:24px;">
+                                <li><span class="check-icon">✓</span><span>İki masaüstü terminaline tam erişim</span></li>
+                                <li><span class="check-icon">✓</span><span>Hisse, Gram Gümüş ve Coin ajanlarının tamamı</span></li>
+                                <li><span class="check-icon">✓</span><span>Program içi canlı destekten öncelikli kurulum yardımı</span></li>
+                                <li><span class="check-icon">✓</span><span>Tüm yeni sürüm güncellemelerine erişim</span></li>
+                            </ul>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <a href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe" download="OgiMidasHisseBot_Setup.exe" class="btn btn-cyan" style="width:100%;">
+                                1. Hisse Bot Kurulumunu İndir
+                            </a>
+                            <a href="https://github.com/OgiBot/OgiBot/releases/download/v34.1/OgiMidasHisseBot_Setup.exe/download/OgiBinanceTRBot_Setup.exe/OgiBinanceTRBot_Setup.exe" class="btn btn-gold" style="width:100%;" target="_blank" rel="noopener noreferrer" download="OgiBinanceTRBot_Setup.exe">
+                                2. Coin Bot Kurulumunu İndir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE SUPPORT & CONTACT -->
+        <section id="destek">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">İletişim &amp; Destek Merkezi</span>
+                    <h2>Program İçi Canlı Destek ve Resmi İletişim</h2>
+                    <p>Kurulum, paket seçimi veya teknik sorularınız için doğrudan program içindeki canlı destek panelini kullanabilir ya da e-posta ile ulaşabilirsiniz.</p>
+                </div>
+
+                <div class="support-layout">
+                    <div class="glass-card">
+                        <div>
+                            <h3>Destek Kanallarımız</h3>
+                            <p>Kullanıcılarımızın kurulum ve kullanım sürecinde kesintisiz destek alabilmesi için çift kanallı destek altyapısı sunuyoruz.</p>
+
+                            <div class="support-box">
+                                <h4>1. Program İçi Canlı Destek Sistemi</h4>
+                                <p>OgiMidasHisseBot ve OgiBinanceTRBot uygulamalarını kurduktan sonra arayüz içerisindeki <strong>Canlı Destek</strong> butonuna tıklayarak destek ekibimizle anlık yazışabilir, görsel veya dosya paylaşabilirsiniz. Ekibimiz çevrimdışı olsa dahi bıraktığınız mesajlar sıraya alınır ve yanıtlanır.</p>
+                            </div>
+
+                            <div class="support-box">
+                                <h4>2. Resmi E-Posta İletişimi: info@ogibot.com</h4>
+                                <p>Kurulum öncesi sorularınız, paket talepleriniz ve kurumsal iş birlikleri için doğrudan <a href="mailto:info@ogibot.com" style="color:var(--cyan); text-decoration:underline; font-weight:600;">info@ogibot.com</a> adresine e-posta gönderebilirsiniz.</p>
+                            </div>
+                        </div>
+
+                        <a href="mailto:info@ogibot.com?subject=OgiBot%20Bilgi%20ve%20Destek%20Talebi" class="btn btn-ghost" style="width:100%; margin-top:10px;">
+                            info@ogibot.com Adresine Doğrudan Mail Gönder
+                        </a>
+                    </div>
+
+                    <div class="glass-card">
+                        <div>
+                            <h3>Hızlı İletişim Formu</h3>
+                            <p>Bilgilerinizi doldurun; mesajınız doğrudan <strong style="color:var(--text-main);">info@ogibot.com</strong> adresine iletilmek üzere hazırlansın.</p>
+
+                            <form id="contactForm">
+                                <div class="form-field">
+                                    <label for="cName">Adınız Soyadınız</label>
+                                    <input type="text" id="cName" placeholder="Adınız Soyadınız" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="cEmail">E-Posta Adresiniz</label>
+                                    <input type="email" id="cEmail" placeholder="ornek@eposta.com" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="cTopic">İlgilendiğiniz Paket / Konu</label>
+                                    <select id="cTopic">
+                                        <option value="Hisse + Coin Tam Paket">Hisse + Coin Tam Paket</option>
+                                        <option value="OgiMidasHisseBot v34.1">OgiMidasHisseBot v34.1 (Hisse)</option>
+                                        <option value="OgiBinanceTRBot">OgiBinanceTRBot (Coin)</option>
+                                        <option value="Teknik Destek & Kurulum">Teknik Destek &amp; Kurulum</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="cMsg">Mesajınız</label>
+                                    <textarea id="cMsg" rows="3" placeholder="Sorunuzu veya talebinizi yazın..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-cyan" style="width:100%;">
+                                    Mesajı info@ogibot.com Adresine Gönder
+                                </button>
+                                <div id="cStatus" style="margin-top:10px; font-size:0.84rem; color:var(--emerald); min-height:20px;"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <img src="/app_icon.png?v=3" data-fallback="app_icon.png" alt="OgiBot" class="site-logo footer-logo">
+                <span>Hisse &amp; Coin Otonom Ajan Sistemleri &bull; İletişim: <a href="mailto:info@ogibot.com" style="color:var(--cyan);">info@ogibot.com</a></span>
+            </div>
+            <div>
+                Yatırım tavsiyesi değildir; tüm işlem ve risk parametreleri kullanıcı kontrolündedir.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            // Protected GitHub Release Endpoints
+            const _u = [
+                "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x67\x69\x74\x68\x75\x62\x2e\x63\x6f\x6d\x2f\x4f\x67\x69\x42\x6f\x74\x2f\x4f\x67\x69\x42\x6f\x74\x2f\x72\x65\x6c\x65\x61\x73\x65\x73\x2f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2f\x76\x33\x34\x2e\x31\x2f\x4f\x67\x69\x4d\x69\x64\x61\x73\x48\x69\x73\x73\x65\x42\x6f\x74\x5f\x53\x65\x74\x75\x70\x2e\x65\x78\x65",
+                "\x68\x74\x74\x70\x73\x3a\x2f\x2f\x67\x69\x74\x68\x75\x62\x2e\x63\x6f\x6d\x2f\x4f\x67\x69\x42\x6f\x74\x2f\x4f\x67\x69\x42\x6f\x74\x2f\x72\x65\x6c\x65\x61\x73\x65\x73\x2f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2f\x76\x33\x34\x2e\x31\x2f\x4f\x67\x69\x4d\x69\x64\x61\x73\x48\x69\x73\x73\x65\x42\x6f\x74\x5f\x53\x65\x74\x75\x70\x2e\x65\x78\x65\x2f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2f\x4f\x67\x69\x42\x69\x6e\x61\x6e\x63\x65\x54\x52\x42\x6f\x74\x5f\x53\x65\x74\x75\x70\x2e\x65\x78\x65\x2f\x4f\x67\x69\x42\x69\x6e\x61\x6e\x63\x65\x54\x52\x42\x6f\x74\x5f\x53\x65\x74\x75\x70\x2e\x65\x78\x65"
+            ];
+
+            ["nav-his-btn", "hero-his-btn", "pkg-his-btn"].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute("href", _u[0]);
+            });
+
+            ["nav-coin-btn", "hero-coin-btn", "pkg-coin-btn"].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute("href", _u[1]);
+            });
+
+            
+            // Ensure program logo resolves across root or subpath deployments
+            document.querySelectorAll("img.site-logo").forEach(function (img) {
+                img.addEventListener("error", function () {
+                    if (!img.dataset.triedRel) {
+                        img.dataset.triedRel = "1";
+                        img.src = "app_icon.png?v=3";
+                    } else if (!img.dataset.triedFav) {
+                        img.dataset.triedFav = "1";
+                        img.src = "/favicon.ico?v=3";
+                    }
+                });
+            });
+
+            // Agent Filter Tabs
+            const tabs = document.querySelectorAll(".tab-btn");
+            const cards = document.querySelectorAll(".agent-item");
+            tabs.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    tabs.forEach(function (t) { t.classList.remove("active"); });
+                    btn.classList.add("active");
+                    const filter = btn.getAttribute("data-filter");
+                    cards.forEach(function (card) {
+                        if (filter === "all" || card.getAttribute("data-cat") === filter) {
+                            card.style.display = "flex";
+                        } else {
+                            card.style.display = "none";
+                        }
+                    });
+                });
+            });
+
+            // Contact Form Handler
+            const form = document.getElementById("contactForm");
+            const status = document.getElementById("cStatus");
+            if (form) {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const n = document.getElementById("cName").value.trim();
+                    const em = document.getElementById("cEmail").value.trim();
+                    const tp = document.getElementById("cTopic").value;
+                    const ms = document.getElementById("cMsg").value.trim();
+                    const sub = encodeURIComponent("OgiBot [" + tp + "] - " + n);
+                    const body = encodeURIComponent("Ad Soyad: " + n + "\nE-Posta: " + em + "\nKonu: " + tp + "\n\nMesaj:\n" + ms);
+                    window.location.href = "mailto:info@ogibot.com?subject=" + sub + "&body=" + body;
+                    if (status) {
+                        status.textContent = "E-posta istemciniz info@ogibot.com için hazırlandı.";
+                    }
+                });
+            }
+
+            // Basic DevTools / Source Shortcut Deterrent
+            document.addEventListener("keydown", function (e) {
+                if (
+                    e.key === "F12" ||
+                    (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+                    (e.ctrlKey && e.key.toUpperCase() === "U")
+                ) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
